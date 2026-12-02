@@ -10,17 +10,17 @@ def check_flights():
     end_date = datetime.date(2027, 6, 30)
     passengers = 2
 
-    # Business Class criteria: <= $5,600 total on United, <32h, no Economy mixed cabin
+    # Business Class criteria: <= $6,100 total on United, <32h, no Economy mixed cabin
     business_criteria = {
         "airline": "United",
-        "max_total_price_usd": 5600,
+        "max_total_price_usd": 6100,
         "max_duration_hours": 32,
         "allow_mixed_cabin": False
     }
 
-    # Economy Class criteria: <= $1,000 total, non-Basic, <32h
+    # Economy Class criteria: <= $1,200 total, non-Basic, <32h
     economy_criteria = {
-        "max_total_price_usd": 1000,
+        "max_total_price_usd": 1200,
         "max_duration_hours": 32,
         "allow_basic_economy": False
     }
