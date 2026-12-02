@@ -8,6 +8,8 @@ on:
 jobs:
   check-flights:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -31,3 +33,13 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
         run: python check_sin_den_flights.py
+
+      - name: Commit and push price log
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add *.csv
+          if ! git diff --staged --quiet; then
+            git commit -m "Update flight price log"
+            git push
+          fi
