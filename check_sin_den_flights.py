@@ -165,24 +165,28 @@ def filter_economy_flights(best_flights, other_flights):
 def send_email_alert(summary_text, results):
     smtp_server = os.environ.get("SMTP_SERVER", "smtp.gmail.com")
     smtp_port = int(os.environ.get("SMTP_PORT", 587))
-    sender_email = os.environ.get("SENDER_EMAIL")
-    sender_password = os.environ.get("SENDER_PASSWORD")
-    recipient_email = os.environ.get("RECIPIENT_EMAIL", DEFAULT_ALERT_EMAIL)
+    smtp_username = os.environ.get("SMTP_USERNAME") or os.environ.get("SENDER_EMAIL")
+    smtp_password = os.environ.get("SMTP_PASSWORD") or os.environ.get("SENDER_PASSWORD")
+    recipient_email = (
+        os.environ.get("ALERT_EMAIL_TO")
+        or os.environ.get("RECIPIENT_EMAIL")
+        or DEFAULT_ALERT_EMAIL
+    )
 
-    if not sender_email or not sender_password:
-        print("SENDER_EMAIL or SENDER_PASSWORD not configured. Skipping email alert.")
+    if not smtp_username or not smtp_password:
+        print("SMTP credentials (SMTP_USERNAME/SMTP_PASSWORD) not configured. Skipping email alert.")
         return
 
     msg = EmailMessage()
     msg["Subject"] = f"Flight Tracker Update: SIN to DEN ({START_DATE} - {END_DATE})"
-    msg["From"] = sender_email
+    msg["From"] = smtp_username
     msg["To"] = recipient_email
     msg.set_content(summary_text)
 
     try:
-        with smtplib.SMTP(smtp_server, smtp_port) as server:
+        with smtplib.SMTP(smtp_server, smtp_port, timeout=20) as server:
             server.starttls()
-            server.login(sender_email, sender_password)
+            server.login(smtp_username, smtp_password)
             server.send_message(msg)
         print(f"Email alert sent successfully to {recipient_email}.")
     except Exception as e:
