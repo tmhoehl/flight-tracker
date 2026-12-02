@@ -1,170 +1,125 @@
 import csv
 import datetime
-import json
 import os
 import smtplib
-import sys
 from email.message import EmailMessage
 import requests
 
-# Configuration & Thresholds
-ORIGIN = "SIN"
-DESTINATION = "DEN"
-START_DATE = datetime.date(2027, 6, 15)
-END_DATE = datetime.date(2027, 6, 30)
-PASSENGERS = 2
-
-BUSINESS_CRITERIA = {
-    "airline": "United",
-    "max_total_price_usd": 6100,
-    "max_duration_hours": 32,
-    "allow_mixed_cabin": False,
-}
-
-ECONOMY_CRITERIA = {
-    "max_total_price_usd": 1200,
-    "max_duration_hours": 32,
-    "allow_basic_economy": False,
-}
-
 DEFAULT_ALERT_EMAIL = "tmhoehl@gmail.com"
+START_DATE = "2027-06-15"
+END_DATE = "2027-06-25"
 
 
-def fetch_serpapi_flights(departure_id, arrival_id, date_str, travel_class, api_key):
-    """
-    Queries SerpApi Google Flights API.
-    travel_class: 1 for Economy, 3 for Business
-    """
-    url = "https://serpapi.com/search"
+def get_serpapi_key():
+    key = os.environ.get("SERPAPI_KEY")
+    if not key:
+        print("SERPAPI_KEY environment variable is not set. Exiting.")
+        exit(1)
+    return key
+
+
+def get_dates_in_range(start_str, end_str):
+    start = datetime.datetime.strptime(start_str, "%Y-%m-%d").date()
+    end = datetime.datetime.strptime(end_str, "%Y-%m-%d").date()
+    delta = (end - start).days
+    return [(start + datetime.timedelta(days=i)).strftime("%Y-%m-%d") for i in range(delta + 1)]
+
+
+def fetch_flights_for_date(departure_date, serpapi_key, travel_class_code):
+    url = "https://serpapi.com/search.json"
     params = {
         "engine": "google_flights",
-        "type": 2,  # 1 = Round trip (default), 2 = One way, 3 = Multi-city
-        "departure_id": departure_id,
-        "arrival_id": arrival_id,
-        "outbound_date": date_str,
-        "adults": PASSENGERS,
-        "travel_class": travel_class,
+        "departure_id": "SIN",
+        "arrival_id": "DEN",
+        "outbound_date": departure_date,
+        "type": "2",  # 2 = One way
         "currency": "USD",
-        "hl": "en",
-        "api_key": api_key,
+        "travel_class": str(travel_class_code),
+        "api_key": serpapi_key,
     }
+
+    print(f"Fetching class {travel_class_code} flights for {departure_date}...")
     try:
         response = requests.get(url, params=params, timeout=30)
         response.raise_for_status()
-        return response.json()
-    except requests.HTTPError as e:
-        detail = e.response.text if e.response is not None else str(e)
-        print(f"Error fetching SerpApi data for {date_str} (class {travel_class}): {e} | {detail}")
-        return None
+        data = response.json()
+        return data.get("best_flights", []) + data.get("other_flights", [])
     except Exception as e:
-        print(f"Error fetching SerpApi data for {date_str} (class {travel_class}): {e}")
-        return None
+        print(f"Error fetching data for {departure_date} (Class {travel_class_code}): {e}")
+        return []
 
 
-def is_united_flight(flight):
-    """Check if flight or any flight segment is operated/marketed by United Airlines."""
-    airline_name = flight.get("airline", "")
-    if "united" in airline_name.lower() or "ua" in airline_name.lower():
-        return True
-    for segment in flight.get("flights", []):
-        seg_airline = segment.get("airline", "")
-        if "united" in seg_airline.lower() or "ua" in seg_airline.lower():
-            return True
-    return False
+def parse_flight_data(flight_list, departure_date, travel_class_label):
+    results = []
+    for option in flight_list:
+        price = option.get("price")
+        flights = option.get("flights", [])
 
-
-def parse_duration_minutes(duration_val):
-    """Helper to convert flight duration to total minutes."""
-    if isinstance(duration_val, (int, float)):
-        return duration_val
-    if isinstance(duration_val, str):
-        try:
-            return int(duration_val)
-        except ValueError:
-            hours, mins = 0, 0
-            parts = duration_val.split()
-            for p in parts:
-                if p.endswith("h"):
-                    hours = int(p[:-1])
-                elif p.endswith("m"):
-                    mins = int(p[:-1])
-            return hours * 60 + mins
-    return 0
-
-
-def filter_business_flights(best_flights, other_flights):
-    all_flights = (best_flights or []) + (other_flights or [])
-    matching = []
-    for f in all_flights:
-        price = f.get("price")
-        if price is None or price > BUSINESS_CRITERIA["max_total_price_usd"]:
+        if not flights:
             continue
 
-        duration_mins = parse_duration_minutes(f.get("total_duration", 0))
-        if duration_mins > BUSINESS_CRITERIA["max_duration_hours"] * 60:
-            continue
+        airline = flights[0].get("airline", "Unknown")
+        flight_number = flights[0].get("flight_number", "Unknown")
+        departure_time = flights[0].get("departure_token", {}).get("time", "N/A")
+        arrival_time = flights[-1].get("arrival_token", {}).get("time", "N/A")
+        total_duration = option.get("total_duration", "N/A")
+        stops = len(flights) - 1
 
-        if not is_united_flight(f):
-            continue
-
-        # Check for mixed cabin / economy segments
-        has_mixed_cabin = False
-        for segment in f.get("flights", []):
-            travel_class = segment.get("travel_class", "").lower()
-            extensions = [ext.lower() for ext in segment.get("extensions", [])]
-            if "economy" in travel_class or any("economy" in ext for ext in extensions):
-                if "business" not in travel_class and "first" not in travel_class:
-                    has_mixed_cabin = True
-                    break
-
-        if has_mixed_cabin and not BUSINESS_CRITERIA["allow_mixed_cabin"]:
-            continue
-
-        matching.append({
-            "price": price,
-            "duration_minutes": duration_mins,
-            "airline": f.get("airline", "United"),
-            "booking_token": f.get("booking_token", "")
+        results.append({
+            "date": departure_date,
+            "airline": airline,
+            "flight_number": flight_number,
+            "price_usd": price,
+            "class": travel_class_label,
+            "departure": departure_time,
+            "arrival": arrival_time,
+            "duration_min": total_duration,
+            "stops": stops
         })
-    return matching
+    return results
 
 
-def filter_economy_flights(best_flights, other_flights):
-    all_flights = (best_flights or []) + (other_flights or [])
-    matching = []
-    for f in all_flights:
-        price = f.get("price")
-        if price is None or price > ECONOMY_CRITERIA["max_total_price_usd"]:
-            continue
+def append_to_csv(results, filename="flight_prices.csv"):
+    file_exists = os.path.exists(filename)
+    keys = ["date", "airline", "flight_number", "price_usd", "class", "departure", "arrival", "duration_min", "stops"]
 
-        duration_mins = parse_duration_minutes(f.get("total_duration", 0))
-        if duration_mins > ECONOMY_CRITERIA["max_duration_hours"] * 60:
-            continue
+    with open(filename, "a", newline="", encoding="utf-8") as output_file:
+        dict_writer = csv.DictWriter(output_file, fieldnames=keys)
+        if not file_exists:
+            dict_writer.writeheader()
+        dict_writer.writerows(results)
+    print(f"Appended {len(results)} rows to {filename}.")
 
-        # Check basic economy
-        is_basic_economy = False
-        for segment in f.get("flights", []):
-            travel_class = segment.get("travel_class", "").lower()
-            extensions = [ext.lower() for ext in segment.get("extensions", [])]
-            if "basic economy" in travel_class or any("basic economy" in ext for ext in extensions):
-                is_basic_economy = True
-                break
 
-        if is_basic_economy and not ECONOMY_CRITERIA["allow_basic_economy"]:
-            continue
+def format_summary(results):
+    if not results:
+        return "No flight data found for the specified date range."
 
-        matching.append({
-            "price": price,
-            "duration_minutes": duration_mins,
-            "airline": f.get("airline", "Unknown"),
-            "booking_token": f.get("booking_token", "")
-        })
-    return matching
+    business_flights = [r for r in results if r["class"] == "Business"]
+    economy_flights = [r for r in results if r["class"] == "Economy"]
+
+    summary = f"Flight Search Results (SIN -> DEN)\nDates: {START_DATE} to {END_DATE}\n\n"
+
+    if business_flights:
+        min_bus = min(business_flights, key=lambda x: x["price_usd"])
+        summary += f"Lowest Business Class Price: ${min_bus['price_usd']} on {min_bus['date']} ({min_bus['airline']})\n"
+    else:
+        summary += "Lowest Business Class Price: N/A\n"
+
+    if economy_flights:
+        min_eco = min(economy_flights, key=lambda x: x["price_usd"])
+        summary += f"Lowest Economy Class Price: ${min_eco['price_usd']} on {min_eco['date']} ({min_eco['airline']})\n"
+    else:
+        summary += "Lowest Economy Class Price: N/A\n"
+
+    summary += f"\nTotal options logged: {len(results)}\n"
+    return summary
 
 
 def send_email_alert(summary_text, results):
     smtp_server = os.environ.get("SMTP_SERVER", "smtp.gmail.com")
-    smtp_port = int(os.environ.get("SMTP_PORT", 465))
+    smtp_port_raw = os.environ.get("SMTP_PORT", "").strip()
+    smtp_port = int(smtp_port_raw) if smtp_port_raw.isdigit() else 587
     smtp_username = os.environ.get("SMTP_USERNAME") or os.environ.get("SENDER_EMAIL")
     smtp_password = os.environ.get("SMTP_PASSWORD") or os.environ.get("SENDER_PASSWORD")
     recipient_email = (
@@ -185,112 +140,61 @@ def send_email_alert(summary_text, results):
 
     try:
         if smtp_port == 465:
-            with smtplib.SMTP_SSL(smtp_server, smtp_port, timeout=20) as server:
-                server.login(smtp_username, smtp_password)
-                server.send_message(msg)
+            try:
+                with smtplib.SMTP_SSL(smtp_server, smtp_port, timeout=20) as server:
+                    server.login(smtp_username, smtp_password)
+                    server.send_message(msg)
+                print(f"Email alert sent successfully to {recipient_email}.")
+                return
+            except Exception as e:
+                print(f"SMTP_SSL on port 465 failed ({e}), trying STARTTLS on port 587...")
+                with smtplib.SMTP(smtp_server, 587, timeout=20) as server:
+                    server.starttls()
+                    server.login(smtp_username, smtp_password)
+                    server.send_message(msg)
+                print(f"Email alert sent successfully to {recipient_email} via STARTTLS.")
+                return
         else:
-            with smtplib.SMTP(smtp_server, smtp_port, timeout=20) as server:
-                server.starttls()
-                server.login(smtp_username, smtp_password)
-                server.send_message(msg)
-        print(f"Email alert sent successfully to {recipient_email}.")
+            try:
+                with smtplib.SMTP(smtp_server, smtp_port, timeout=20) as server:
+                    server.starttls()
+                    server.login(smtp_username, smtp_password)
+                    server.send_message(msg)
+                print(f"Email alert sent successfully to {recipient_email}.")
+                return
+            except Exception as e:
+                print(f"STARTTLS on port {smtp_port} failed ({e}), trying SMTP_SSL on port 465...")
+                with smtplib.SMTP_SSL(smtp_server, 465, timeout=20) as server:
+                    server.login(smtp_username, smtp_password)
+                    server.send_message(msg)
+                print(f"Email alert sent successfully to {recipient_email} via SMTP_SSL.")
+                return
     except Exception as e:
         print(f"Failed to send email alert: {e}")
 
 
-def append_to_csv(results, csv_filename="flight_prices.csv"):
-    file_exists = os.path.exists(csv_filename)
-    with open(csv_filename, mode="a", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        if not file_exists:
-            writer.writerow(["timestamp", "date", "cabin_class", "price", "duration_minutes", "airline", "booking_token"])
-        
-        now_str = datetime.datetime.now().isoformat()
-        for day in results:
-            date_str = day["date"]
-            for bm in day["business_matches"]:
-                writer.writerow([now_str, date_str, "Business", bm["price"], bm["duration_minutes"], bm["airline"], bm.get("booking_token", "")])
-            for em in day["economy_matches"]:
-                writer.writerow([now_str, date_str, "Economy", em["price"], em["duration_minutes"], em["airline"], em.get("booking_token", "")])
-
-
-def check_flights():
-    api_key = os.environ.get("SERPAPI_KEY")
-    if not api_key:
-        print("SERPAPI_KEY environment variable not set. Exiting.")
-        sys.exit(1)
-
+def main():
+    serpapi_key = get_serpapi_key()
+    dates = get_dates_in_range(START_DATE, END_DATE)
     daily_results = []
-    total_matching_business = 0
-    total_matching_economy = 0
 
-    curr_date = START_DATE
-    while curr_date <= END_DATE:
-        date_str = curr_date.strftime("%Y-%m-%d")
-        print(f"\nChecking flights for {date_str}...")
+    for d in dates:
+        # Travel classes: 1 = Economy, 3 = Business
+        bus_raw = fetch_flights_for_date(d, serpapi_key, 3)
+        daily_results.extend(parse_flight_data(bus_raw, d, "Business"))
 
-        # Business (travel_class=3)
-        b_res = fetch_serpapi_flights(ORIGIN, DESTINATION, date_str, 3, api_key)
-        b_matches = []
-        if b_res:
-            best_b = b_res.get("best_flights", [])
-            other_b = b_res.get("other_flights", [])
-            b_matches = filter_business_flights(best_b, other_b)
-            total_matching_business += len(b_matches)
+        eco_raw = fetch_flights_for_date(d, serpapi_key, 1)
+        daily_results.extend(parse_flight_data(eco_raw, d, "Economy"))
 
-        # Economy (travel_class=1)
-        e_res = fetch_serpapi_flights(ORIGIN, DESTINATION, date_str, 1, api_key)
-        e_matches = []
-        if e_res:
-            best_e = e_res.get("best_flights", [])
-            other_e = e_res.get("other_flights", [])
-            e_matches = filter_economy_flights(best_e, other_e)
-            total_matching_economy += len(e_matches)
+    if daily_results:
+        append_to_csv(daily_results)
 
-        daily_results.append({
-            "date": date_str,
-            "business_matches": b_matches,
-            "economy_matches": e_matches
-        })
+    summary_text = format_summary(daily_results)
+    print("\n--- SUMMARY ---")
+    print(summary_text)
 
-        curr_date += datetime.timedelta(days=1)
-
-    summary_lines = []
-    summary_lines.append("=" * 60)
-    summary_lines.append(f"FLIGHT TRACKER DAILY SUMMARY ({ORIGIN} -> {DESTINATION})")
-    summary_lines.append(f"Date Range: {START_DATE} through {END_DATE}")
-    summary_lines.append(f"Passengers: {PASSENGERS} Adults")
-    summary_lines.append("-" * 60)
-    summary_lines.append("CRITERIA:")
-    summary_lines.append(f"  Business Class: United Airlines, <= ${BUSINESS_CRITERIA['max_total_price_usd']}, < {BUSINESS_CRITERIA['max_duration_hours']}h, No mixed economy cabin")
-    summary_lines.append(f"  Economy Class: <= ${ECONOMY_CRITERIA['max_total_price_usd']}, < {ECONOMY_CRITERIA['max_duration_hours']}h, Non-Basic Economy")
-    summary_lines.append("-" * 60)
-    summary_lines.append(f"TOTAL MATCHES FOUND: Business: {total_matching_business} | Economy: {total_matching_economy}")
-    summary_lines.append("=" * 60)
-
-    for day in daily_results:
-        summary_lines.append(f"\nDate: {day['date']}")
-        b_matches = day["business_matches"]
-        e_matches = day["economy_matches"]
-
-        if not b_matches and not e_matches:
-            summary_lines.append("  No matching deals found under thresholds.")
-        else:
-            if b_matches:
-                summary_lines.append("  [Business Matches]")
-                for bm in b_matches:
-                    summary_lines.append(f"    - Price: ${bm['price']} | Duration: {bm['duration_minutes']} mins | Airline: {bm['airline']}")
-            if e_matches:
-                summary_lines.append("  [Economy Matches]")
-                for em in e_matches:
-                    summary_lines.append(f"    - Price: ${em['price']} | Duration: {em['duration_minutes']} mins | Airline: {em['airline']}")
-
-    summary_text = "\n".join(summary_lines)
-    print("\n" + summary_text + "\n")
-
-    append_to_csv(daily_results)
     send_email_alert(summary_text, daily_results)
 
 
 if __name__ == "__main__":
-    check_flights()
+    main()
