@@ -164,7 +164,7 @@ def filter_economy_flights(best_flights, other_flights):
 
 def send_email_alert(summary_text, results):
     smtp_server = os.environ.get("SMTP_SERVER", "smtp.gmail.com")
-    smtp_port = int(os.environ.get("SMTP_PORT", 587))
+    smtp_port = int(os.environ.get("SMTP_PORT", 465))
     smtp_username = os.environ.get("SMTP_USERNAME") or os.environ.get("SENDER_EMAIL")
     smtp_password = os.environ.get("SMTP_PASSWORD") or os.environ.get("SENDER_PASSWORD")
     recipient_email = (
