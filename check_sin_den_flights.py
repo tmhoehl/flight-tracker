@@ -52,6 +52,10 @@ def fetch_serpapi_flights(departure_id, arrival_id, date_str, travel_class, api_
         response = requests.get(url, params=params, timeout=30)
         response.raise_for_status()
         return response.json()
+    except requests.HTTPError as e:
+        detail = e.response.text if e.response is not None else str(e)
+        print(f"Error fetching SerpApi data for {date_str} (class {travel_class}): {e} | {detail}")
+        return None
     except Exception as e:
         print(f"Error fetching SerpApi data for {date_str} (class {travel_class}): {e}")
         return None
