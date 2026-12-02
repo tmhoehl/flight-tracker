@@ -9,7 +9,6 @@ DEFAULT_ALERT_EMAIL = "tmhoehl@gmail.com"
 START_DATE = "2027-06-15"
 END_DATE = "2027-06-25"
 
-
 def get_serpapi_key():
     key = os.environ.get("SERPAPI_KEY")
     if not key:
@@ -17,13 +16,11 @@ def get_serpapi_key():
         exit(1)
     return key
 
-
 def get_dates_in_range(start_str, end_str):
     start = datetime.datetime.strptime(start_str, "%Y-%m-%d").date()
     end = datetime.datetime.strptime(end_str, "%Y-%m-%d").date()
     delta = (end - start).days
     return [(start + datetime.timedelta(days=i)).strftime("%Y-%m-%d") for i in range(delta + 1)]
-
 
 def fetch_flights_for_date(departure_date, serpapi_key, travel_class_code):
     url = "https://serpapi.com/search.json"
@@ -48,7 +45,6 @@ def fetch_flights_for_date(departure_date, serpapi_key, travel_class_code):
         print(f"Error fetching data for {departure_date} (Class {travel_class_code}): {e}")
         return []
 
-
 def parse_flight_data(flight_list, departure_date, travel_class_label):
     results = []
     for option in flight_list:
@@ -60,8 +56,8 @@ def parse_flight_data(flight_list, departure_date, travel_class_label):
 
         airline = flights[0].get("airline", "Unknown")
         flight_number = flights[0].get("flight_number", "Unknown")
-        departure_time = flights[0].get("departure_token", {}).get("time", "N/A")
-        arrival_time = flights[-1].get("arrival_token", {}).get("time", "N/A")
+        departure_time = (flights[0].get("departure_token") or {}).get("time", "N/A")
+        arrival_time = (flights[-1].get("arrival_token") or {}).get("time", "N/A")
         total_duration = option.get("total_duration", "N/A")
         stops = len(flights) - 1
 
@@ -78,7 +74,6 @@ def parse_flight_data(flight_list, departure_date, travel_class_label):
         })
     return results
 
-
 def append_to_csv(results, filename="flight_prices.csv"):
     file_exists = os.path.exists(filename)
     keys = ["date", "airline", "flight_number", "price_usd", "class", "departure", "arrival", "duration_min", "stops"]
@@ -90,31 +85,31 @@ def append_to_csv(results, filename="flight_prices.csv"):
         dict_writer.writerows(results)
     print(f"Appended {len(results)} rows to {filename}.")
 
-
 def format_summary(results):
     if not results:
         return "No flight data found for the specified date range."
 
-    business_flights = [r for r in results if r["class"] == "Business"]
-    economy_flights = [r for r in results if r["class"] == "Economy"]
+    business_flights = [r for r in results if r.get("class") == "Business"]
+    economy_flights = [r for r in results if r.get("class") == "Economy"]
 
     summary = f"Flight Search Results (SIN -> DEN)\nDates: {START_DATE} to {END_DATE}\n\n"
 
-    if business_flights:
-        min_bus = min(business_flights, key=lambda x: x["price_usd"])
+    valid_bus = [r for r in business_flights if r.get("price_usd") is not None]
+    if valid_bus:
+        min_bus = min(valid_bus, key=lambda x: x["price_usd"])
         summary += f"Lowest Business Class Price: ${min_bus['price_usd']} on {min_bus['date']} ({min_bus['airline']})\n"
     else:
         summary += "Lowest Business Class Price: N/A\n"
 
-    if economy_flights:
-        min_eco = min(economy_flights, key=lambda x: x["price_usd"])
+    valid_eco = [r for r in economy_flights if r.get("price_usd") is not None]
+    if valid_eco:
+        min_eco = min(valid_eco, key=lambda x: x["price_usd"])
         summary += f"Lowest Economy Class Price: ${min_eco['price_usd']} on {min_eco['date']} ({min_eco['airline']})\n"
     else:
         summary += "Lowest Economy Class Price: N/A\n"
 
     summary += f"\nTotal options logged: {len(results)}\n"
     return summary
-
 
 def send_email_alert(summary_text, results):
     smtp_server = os.environ.get("SMTP_SERVER", "smtp.gmail.com")
@@ -172,7 +167,6 @@ def send_email_alert(summary_text, results):
     except Exception as e:
         print(f"Failed to send email alert: {e}")
 
-
 def main():
     serpapi_key = get_serpapi_key()
     dates = get_dates_in_range(START_DATE, END_DATE)
@@ -189,12 +183,11 @@ def main():
     if daily_results:
         append_to_csv(daily_results)
 
-    summary_text = format_summary(daily_results)
-    print("\n--- SUMMARY ---")
-    print(summary_text)
+        summary_text = format_summary(daily_results)
+        print("\n--- SUMMARY ---")
+        print(summary_text)
 
-    send_email_alert(summary_text, daily_results)
-
+        send_email_alert(summary_text, daily_results)
 
 if __name__ == "__main__":
     main()
