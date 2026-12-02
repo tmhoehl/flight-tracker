@@ -12,10 +12,10 @@ jobs:
       contents: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
@@ -32,6 +32,9 @@ jobs:
           SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+          SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
+          SENDER_PASSWORD: ${{ secrets.SENDER_PASSWORD }}
+          RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL }}
         run: python check_sin_den_flights.py
 
       - name: Commit and push price log
@@ -40,6 +43,8 @@ jobs:
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git add *.csv
           if ! git diff --staged --quiet; then
-            git commit -m "Update flight price log"
+            git commit -m "Update flight prices CSV [skip ci]"
             git push
+          else
+            echo "No changes to commit"
           fi
