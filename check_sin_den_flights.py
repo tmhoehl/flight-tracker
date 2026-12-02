@@ -174,7 +174,7 @@ def send_email_alert(summary_text, results):
     )
 
     if not smtp_username or not smtp_password:
-        print("SMTP credentials (SMTP_USERNAME/SMTP_PASSWORD) not configured. Skipping email alert.")
+        print("SMTP credentials not configured. Skipping email alert.")
         return
 
     msg = EmailMessage()
@@ -184,10 +184,15 @@ def send_email_alert(summary_text, results):
     msg.set_content(summary_text)
 
     try:
-        with smtplib.SMTP(smtp_server, smtp_port, timeout=20) as server:
-            server.starttls()
-            server.login(smtp_username, smtp_password)
-            server.send_message(msg)
+        if smtp_port == 465:
+            with smtplib.SMTP_SSL(smtp_server, smtp_port, timeout=20) as server:
+                server.login(smtp_username, smtp_password)
+                server.send_message(msg)
+        else:
+            with smtplib.SMTP(smtp_server, smtp_port, timeout=20) as server:
+                server.starttls()
+                server.login(smtp_username, smtp_password)
+                server.send_message(msg)
         print(f"Email alert sent successfully to {recipient_email}.")
     except Exception as e:
         print(f"Failed to send email alert: {e}")
