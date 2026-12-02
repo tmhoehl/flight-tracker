@@ -38,6 +38,7 @@ def fetch_serpapi_flights(departure_id, arrival_id, date_str, travel_class, api_
     url = "https://serpapi.com/search"
     params = {
         "engine": "google_flights",
+        "type": 2,  # 1 = Round trip (default), 2 = One way, 3 = Multi-city
         "departure_id": departure_id,
         "arrival_id": arrival_id,
         "outbound_date": date_str,
