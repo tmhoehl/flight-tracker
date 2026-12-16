@@ -2256,3 +2256,103 @@ timestamp,date,cabin_class,price,duration_minutes,airline,booking_token
 2027-06-25,United,UA 2,1298,Economy,N/A,N/A,1463,1
 2027-06-25,Cathay Pacific,CX 710,1631,Economy,N/A,N/A,1359,2
 2027-06-25,STARLUX Airlines,JX 772,,Economy,N/A,N/A,1360,2
+2027-06-15,Lufthansa,LH 769,3656,Business,N/A,N/A,1740,1
+2027-06-15,ANA,NH 802,4085,Business,N/A,N/A,1200,1
+2027-06-15,United,UA 2,4102,Business,N/A,N/A,1303,1
+2027-06-15,Philippine Airlines,PR 502,3139,Business,N/A,N/A,3064,2
+2027-06-15,Philippine Airlines,PR 508,3690,Business,N/A,N/A,2071,2
+2027-06-15,ANA,NH 802,3744,Business,N/A,N/A,1495,2
+2027-06-15,ANA,NH 802,3744,Business,N/A,N/A,1560,2
+2027-06-15,STARLUX Airlines,JX 772,3785,Business,N/A,N/A,1360,2
+2027-06-15,Korean Air,KE 648,3810,Business,N/A,N/A,1420,2
+2027-06-15,Cathay Pacific,CX 714,3834,Business,N/A,N/A,1485,2
+2027-06-15,Cathay Pacific,CX 710,4814,Business,N/A,N/A,1359,2
+2027-06-15,THAI,TG 410,479,Economy,N/A,N/A,1880,3
+2027-06-15,Lufthansa,LH 769,607,Economy,N/A,N/A,1740,1
+2027-06-15,SWISS,LX 177,671,Economy,N/A,N/A,1930,2
+2027-06-15,Korean Air,KE 648,707,Economy,N/A,N/A,1445,2
+2027-06-15,Korean Air,KE 648,656,Economy,N/A,N/A,1798,2
+2027-06-15,SWISS,LX 177,671,Economy,N/A,N/A,1930,2
+2027-06-15,Lufthansa,LH 781,708,Economy,N/A,N/A,1800,1
+2027-06-15,SWISS,LX 177,782,Economy,N/A,N/A,1725,2
+2027-06-15,Cathay Pacific,CX 710,1192,Economy,N/A,N/A,1359,2
+2027-06-15,ANA,NH 802,1203,Economy,N/A,N/A,1200,1
+2027-06-15,STARLUX Airlines,JX 772,,Economy,N/A,N/A,1360,2
+2027-06-16,Singapore Airlines,SQ 910,3349,Business,N/A,N/A,1610,2
+2027-06-16,Cathay Pacific,CX 714,3763,Business,N/A,N/A,1485,2
+2027-06-16,ANA,NH 802,4085,Business,N/A,N/A,1200,1
+2027-06-16,United,UA 2,4102,Business,N/A,N/A,1303,1
+2027-06-16,Philippine Airlines,PR 508,3077,Business,N/A,N/A,1999,2
+2027-06-16,Korean Air,KE 648,3740,Business,N/A,N/A,1485,2
+2027-06-16,ANA,NH 802,3744,Business,N/A,N/A,1560,2
+2027-06-16,Cathay Pacific,CX 710,3860,Business,N/A,N/A,1536,2
+2027-06-16,Qatar Airways,QR 945,3960,Business,N/A,N/A,2011,2
+2027-06-16,Cathay Pacific,CX 710,4776,Business,N/A,N/A,1359,2
+2027-06-16,STARLUX Airlines,JX 772,,Business,N/A,N/A,1360,2
+2027-06-16,THAI,TG 410,479,Economy,N/A,N/A,1880,3
+2027-06-16,Lufthansa,LH 769,607,Economy,N/A,N/A,1740,1
+2027-06-16,Korean Air,KE 648,656,Economy,N/A,N/A,1445,2
+2027-06-16,Lufthansa,LH 781,700,Economy,N/A,N/A,1800,1
+2027-06-16,SWISS,LX 177,782,Economy,N/A,N/A,1725,2
+2027-06-16,Turkish Airlines,TK 55,852,Economy,N/A,N/A,1995,1
+2027-06-16,Korean Air,KE 648,983,Economy,N/A,N/A,1526,2
+2027-06-16,Cathay Pacific,CX 710,1192,Economy,N/A,N/A,1359,2
+2027-06-16,ANA,NH 802,1203,Economy,N/A,N/A,1200,1
+2027-06-16,STARLUX Airlines,JX 772,,Economy,N/A,N/A,1360,2
+2027-06-17,Singapore Airlines,SQ 600,3739,Business,N/A,N/A,1380,2
+2027-06-17,ANA,NH 802,4085,Business,N/A,N/A,1200,1
+2027-06-17,United,UA 2,4102,Business,N/A,N/A,1303,1
+2027-06-17,Philippine Airlines,PR 508,3077,Business,N/A,N/A,1999,2
+2027-06-17,Philippine Airlines,PR 508,3690,Business,N/A,N/A,2071,2
+2027-06-17,Singapore Airlines,SQ 600,3739,Business,N/A,N/A,1445,2
+2027-06-17,Korean Air,KE 648,3740,Business,N/A,N/A,1485,2
+2027-06-17,Cathay Pacific,CX 714,3763,Business,N/A,N/A,1485,2
+2027-06-17,Korean Air,KE 648,4088,Business,N/A,N/A,1488,2
+2027-06-17,Cathay Pacific,CX 710,4776,Business,N/A,N/A,1359,2
+2027-06-17,STARLUX Airlines,JX 772,,Business,N/A,N/A,1360,2
+2027-06-18,Philippine Airlines,PR 508,3077,Business,N/A,N/A,1999,2
+2027-06-18,Singapore Airlines,SQ 910,3349,Business,N/A,N/A,1610,2
+2027-06-18,Cathay Pacific,CX 714,3763,Business,N/A,N/A,1487,2
+2027-06-18,Philippine Airlines,PR 510,3690,Business,N/A,N/A,1867,2
+2027-06-18,ANA,NH 802,4091,Business,N/A,N/A,1432,2
+2027-06-18,ANA,NH 842,4128,Business,N/A,N/A,1496,2
+2027-06-18,ANA,NH 802,4298,Business,N/A,N/A,1560,2
+2027-06-18,Cathay Pacific,CX 714,4317,Business,N/A,N/A,1499,2
+2027-06-18,ANA,NH 802,5885,Business,N/A,N/A,1200,1
+2027-06-18,Cathay Pacific,CX 710,7375,Business,N/A,N/A,1359,2
+2027-06-18,STARLUX Airlines,JX 772,,Business,N/A,N/A,1360,2
+2027-06-18,Korean Air,KE 648,653,Economy,N/A,N/A,1540,2
+2027-06-18,Korean Air,KE 648,656,Economy,N/A,N/A,1770,2
+2027-06-18,Korean Air,KE 648,656,Economy,N/A,N/A,1770,2
+2027-06-18,Korean Air,KE 648,707,Economy,N/A,N/A,1445,2
+2027-06-18,Singapore Airlines,SQ 600,707,Economy,N/A,N/A,1500,2
+2027-06-18,Qatar Airways,QR 945,888,Economy,N/A,N/A,2024,2
+2027-06-18,Turkish Airlines,TK 55,890,Economy,N/A,N/A,1995,1
+2027-06-18,Cathay Pacific,CX 758,1004,Economy,N/A,N/A,1420,2
+2027-06-18,Lufthansa,LH 769,1064,Economy,N/A,N/A,1740,1
+2027-06-18,ANA,NH 802,1257,Economy,N/A,N/A,1200,1
+2027-06-18,Cathay Pacific,CX 710,1596,Economy,N/A,N/A,1359,2
+2027-06-18,STARLUX Airlines,JX 772,,Economy,N/A,N/A,1360,2
+2027-06-19,STARLUX Airlines,JX 772,3596,Business,N/A,N/A,1360,2
+2027-06-19,Cathay Pacific,CX 714,3834,Business,N/A,N/A,1487,2
+2027-06-19,ANA,NH 802,4091,Business,N/A,N/A,1535,2
+2027-06-19,STARLUX Airlines,JX 772,4108,Business,N/A,N/A,1474,2
+2027-06-19,Philippine Airlines,PR 502,3139,Business,N/A,N/A,3064,2
+2027-06-19,STARLUX Airlines,JX 772,3623,Business,N/A,N/A,2101,2
+2027-06-19,Philippine Airlines,PR 510,3690,Business,N/A,N/A,1867,2
+2027-06-19,ANA,NH 802,4091,Business,N/A,N/A,1432,2
+2027-06-19,Singapore Airlines,SQ 600,4294,Business,N/A,N/A,1520,2
+2027-06-19,Cathay Pacific,CX 714,4799,Business,N/A,N/A,1499,2
+2027-06-19,ANA,NH 802,5901,Business,N/A,N/A,1200,1
+2027-06-19,Cathay Pacific,CX 710,5914,Business,N/A,N/A,1359,2
+2027-06-19,Korean Air,KE 648,707,Economy,N/A,N/A,1445,2
+2027-06-19,THAI,TG 410,770,Economy,N/A,N/A,1880,3
+2027-06-19,Qatar Airways,QR 945,888,Economy,N/A,N/A,2024,2
+2027-06-19,Korean Air,KE 648,983,Economy,N/A,N/A,1526,2
+2027-06-19,Lufthansa,LH 769,1064,Economy,N/A,N/A,1740,1
+2027-06-19,China Airlines,CI 754,900,Economy,N/A,N/A,2069,2
+2027-06-19,Cathay Pacific,CX 714,1152,Economy,N/A,N/A,1487,2
+2027-06-19,Cathay Pacific,CX 758,1192,Economy,N/A,N/A,1420,2
+2027-06-19,Cathay Pacific,CX 710,1477,Economy,N/A,N/A,1359,2
+2027-06-19,ANA,NH 802,1568,Economy,N/A,N/A,1200,1
+2027-06-19,STARLUX Airlines,JX 772,,Economy,N/A,N/A,1360,2
